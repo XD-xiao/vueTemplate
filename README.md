@@ -1,4 +1,4 @@
-# UserSystemWeb — Vue 3 前端模板
+# vueTemplate — Vue 3 前端模板
 
 通用后台前端模板，用于开新项目时直接拉取复用。已内置 **仓库（持久化）、路由（含权限守卫）、axios 封装、Element Plus（按需引入 + 中文）、全局外观配置、v-permission 指令、权限清单管理**，并附带一组自测页面。
 
