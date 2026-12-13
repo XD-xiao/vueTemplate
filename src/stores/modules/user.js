@@ -6,7 +6,7 @@ import { ref } from 'vue'
 export const useUserStore = defineStore('user', () => {
   const token = ref('')
   const userInfo = ref(null)
-  // 登录接口返回的完整结果（LoginResultVO：{ token, permissions }）
+  // 登录接口返回的完整结果（LoginResultVO：{ token }）
   const loginResult = ref(null)
 
   const setToken = (t) => {

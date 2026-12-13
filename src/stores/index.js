@@ -8,5 +8,5 @@ export default pinia
 
 // 统一导出所有仓库，业务代码统一从 '@/stores' 引入
 export * from './modules/app'
+export * from './modules/device'
 export * from './modules/user'
-export * from './modules/permission'

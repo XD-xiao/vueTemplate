@@ -21,38 +21,11 @@ const tableData = [
 
 const showMessage = () => ElMessage.success('这是一条成功提示')
 
-
-const generateData = () => {
-  const data = []
-  const states = [
-    'California',
-    'Illinois',
-    'Maryland',
-    'Texas',
-    'Florida',
-    'Colorado',
-    'Connecticut ',
-  ]
-  const initials = ['CA', 'IL', 'MD', 'TX', 'FL', 'CO', 'CT']
-  states.forEach((city, index) => {
-    data.push({
-      label: city,
-      key: index,
-      initial: initials[index],
-    })
-  })
-  return data
-}
-const data = ref(generateData())
+const states = ['California', 'Illinois', 'Maryland', 'Texas', 'Florida', 'Colorado', 'Connecticut']
+const initials = ['CA', 'IL', 'MD', 'TX', 'FL', 'CO', 'CT']
+const data = ref(states.map((label, key) => ({ label, key, initial: initials[key] })))
 const value = ref([])
-const filterMethod = (query, item) => {
-  return item.initial.toLowerCase().includes(query.toLowerCase())
-}
-
-
-
-
-
+const filterMethod = (query, item) => item.initial.toLowerCase().includes(query.toLowerCase())
 </script>
 
 <template>
@@ -137,11 +110,11 @@ const filterMethod = (query, item) => {
 
     <el-card shadow="never" class="block">
       <el-transfer
-          v-model="value"
-          filterable
-          :filter-method="filterMethod"
-          filter-placeholder="State Abbreviations"
-          :data="data"
+        v-model="value"
+        filterable
+        :filter-method="filterMethod"
+        filter-placeholder="State Abbreviations"
+        :data="data"
       />
     </el-card>
 

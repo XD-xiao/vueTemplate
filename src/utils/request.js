@@ -1,9 +1,12 @@
 import axios from 'axios'
-import router from '@/router'
+import router from '@/router/index.js'
 import { ElMessage } from 'element-plus'
 import 'element-plus/es/components/message/style/css'
-import { useAuth } from '@/composables/useAuth'
-import { API_PREFIX, DEVICE_ID_STORAGE_KEY, REQUEST_TIMEOUT_MS } from '@/utils/constants'
+import { useAuth } from '@/composables/useAuth.js'
+import { refreshToken } from '@/api/AuthApi.js'
+
+// 请求超时（毫秒）
+const REQUEST_TIMEOUT_MS = 100000
 
 // 后端接口基础地址：运行时从 public/config.js 读取，
 // 打包后直接修改 dist/config.js 即可生效，无需重新构建。
@@ -16,25 +19,12 @@ const instance = axios.create({
   withCredentials: true
 })
 
-// 刷新 token 使用独立的无拦截器实例，避免 401 循环
+// 刷新 token 使用独立的无拦截器实例（供 AuthApi 复用），避免 401 循环
 const refreshClient = axios.create({
   baseURL,
   timeout: REQUEST_TIMEOUT_MS,
   withCredentials: true
 })
-
-// 刷新 token：携带设备指纹调用公开刷新接口，成功返回 LoginResultVO
-async function refreshToken() {
-  const deviceId = localStorage.getItem(DEVICE_ID_STORAGE_KEY)
-  if (!deviceId) {
-    throw new Error('缺少设备指纹，无法刷新 token')
-  }
-  const { data } = await refreshClient.post(`${API_PREFIX}/public/refresh`, null, {
-    params: { deviceId }
-  })
-  if (data?.code === 200) return data.data
-  throw data || new Error('刷新 token 失败')
-}
 
 // 单例刷新：并发多个 401 只发起一次
 let refreshPromise = null
@@ -68,16 +58,13 @@ function clearAuthAndRedirect() {
 }
 
 // 请求拦截：附加 Access Token（token 已含 `Bearer ` 前缀）
-instance.interceptors.request.use(
-  (config) => {
-    const { token } = useAuth()
-    if (token.value) {
-      config.headers.Authorization = token.value
-    }
-    return config
-  },
-  (err) => Promise.reject(err)
-)
+instance.interceptors.request.use((config) => {
+  const { token } = useAuth()
+  if (token.value) {
+    config.headers.Authorization = token.value
+  }
+  return config
+})
 
 // 响应拦截：解包 Result<T>；401 先刷新 token 重试，仍失败再跳登录页
 instance.interceptors.response.use(
@@ -118,10 +105,9 @@ instance.interceptors.response.use(
       ElMessage({ message: err.response?.data?.message || '服务异常', type: 'error' })
     }
 
-    console.error(err)
     return Promise.reject(err)
   }
 )
 
 export default instance
-export { baseURL }
+export { baseURL, refreshClient }

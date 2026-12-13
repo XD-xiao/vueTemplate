@@ -14,13 +14,13 @@
     <script>
       try {
         var appearance = JSON.parse(localStorage.getItem('app:config') || '{}')
-        if (appearance.theme === 'dark' ||
-          (appearance.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        var primaries = { blue: '#409eff', green: '#67c23a', red: '#f56c6c', purple: '#626aef' }
+        var schemeId = String(appearance.schemeId || 'light-blue')
+        if (schemeId.indexOf('dark-') === 0) {
           document.documentElement.classList.add('dark')
         }
-        if (appearance.primaryColor) {
-          document.documentElement.style.setProperty('--el-color-primary', appearance.primaryColor)
-        }
+        var primary = primaries[schemeId.split('-')[1]] || primaries.blue
+        document.documentElement.style.setProperty('--el-color-primary', primary)
       } catch (e) { /* 配置损坏时忽略，交给 app store 兜底 */ }
     </script>
   </head>

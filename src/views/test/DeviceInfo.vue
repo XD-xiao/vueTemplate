@@ -1,35 +1,19 @@
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { parseBrowser, getTimezone, getGeolocation, ensureDeviceId } from '@/utils/device'
+import { useDeviceStore } from '@/stores'
 
-const isLoading = ref(false)
+const deviceStore = useDeviceStore()
 
-const deviceInfo = reactive({
-  deviceId: '',
-  browser: { name: '', version: '' },
-  timezone: '',
-  geolocation: null
-})
-
-// 设备指纹持久化在 localStorage，同一浏览器多次访问结果一致
+// 设备信息由 device store 在应用启动时自动采集，此处仅提供手动刷新
 async function refresh() {
-  isLoading.value = true
   try {
-    deviceInfo.deviceId = (await ensureDeviceId()) || '生成失败'
-    Object.assign(deviceInfo.browser, parseBrowser())
-    deviceInfo.timezone = getTimezone()
-    deviceInfo.geolocation = await getGeolocation()
+    await deviceStore.collect()
     ElMessage.success('设备信息已刷新')
   } catch (error) {
     console.error(error)
     ElMessage.error('刷新失败')
-  } finally {
-    isLoading.value = false
   }
 }
-
-onMounted(refresh)
 </script>
 
 <template>
@@ -40,7 +24,7 @@ onMounted(refresh)
       <template #header>
         <el-space>
           <span>设备信息详情</span>
-          <el-button type="primary" size="small" @click="refresh" :loading="isLoading">
+          <el-button type="primary" size="small" @click="refresh" :loading="deviceStore.loading">
             刷新
           </el-button>
         </el-space>
@@ -49,19 +33,19 @@ onMounted(refresh)
       <el-descriptions :column="1" border size="small">
         <el-descriptions-item label="设备指纹">
           <el-text type="primary" style="font-family: monospace; font-size: 14px">
-            {{ deviceInfo.deviceId || '未生成' }}
+            {{ deviceStore.deviceId || '未生成' }}
           </el-text>
         </el-descriptions-item>
         <el-descriptions-item label="浏览器">
-          <el-tag size="small" type="primary">{{ deviceInfo.browser.name }}</el-tag>
-          <span style="margin-left: 8px">{{ deviceInfo.browser.version }}</span>
+          <el-tag size="small" type="primary">{{ deviceStore.browser.name || '未知' }}</el-tag>
+          <span style="margin-left: 8px">{{ deviceStore.browser.version }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="时区">
-          <el-tag size="small" type="info">{{ deviceInfo.timezone }}</el-tag>
+          <el-tag size="small" type="info">{{ deviceStore.timezone }}</el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="地理位置">
-          <template v-if="deviceInfo.geolocation">
-            {{ deviceInfo.geolocation.latitude }}, {{ deviceInfo.geolocation.longitude }}
+          <template v-if="deviceStore.geolocation">
+            {{ deviceStore.geolocation.latitude }}, {{ deviceStore.geolocation.longitude }}
           </template>
           <el-tag v-else type="danger" size="small">未授权</el-tag>
         </el-descriptions-item>

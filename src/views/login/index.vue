@@ -9,13 +9,9 @@ const router = useRouter()
 const { setAuth } = useAuth()
 
 const token = ref('')
-const permissions = ref('')
 
 function submit() {
-  setAuth({
-    token: token.value.trim(),
-    permissions: permissions.value.split(/[,，\s]+/).filter(Boolean)
-  })
+  setAuth({ token: token.value.trim() })
   const { redirect } = route.query
   router.replace(typeof redirect === 'string' ? redirect : '/')
 }
@@ -29,19 +25,11 @@ function submit() {
         <el-form-item label="Access Token">
           <el-input v-model="token" placeholder="例如：Bearer eyJhbGciOi..." clearable />
         </el-form-item>
-        <el-form-item label="权限点">
-          <el-input
-            v-model="permissions"
-            type="textarea"
-            :rows="3"
-            placeholder="逗号或空格分隔，例如：user:demo:page, user:demo:add"
-          />
-        </el-form-item>
         <el-form-item>
           <el-button type="primary" native-type="submit">登录</el-button>
         </el-form-item>
       </el-form>
-      <p class="tip">占位页面，仅写入本地登录态以便验证守卫与 v-permission 指令。</p>
+      <p class="tip">占位页面，仅写入本地登录态以便验证路由守卫。</p>
     </el-card>
   </div>
 </template>

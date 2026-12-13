@@ -14,8 +14,8 @@ dist-ssr
 coverage
 *.local
 
-/cypress/videos/
-/cypress/screenshots/
+# IDE 生成产物
+.trae-html-share-packages/
 
 # Editor directories and files
 .vscode/*
